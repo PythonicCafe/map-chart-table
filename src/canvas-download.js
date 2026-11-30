@@ -234,14 +234,15 @@ class CanvasDownload {
 
     /**
      * Gera o canvas e dispara o download da imagem em formato PNG.
+     * @param {string} [filename]
      * @returns {Promise<void>}
      */
-    async download() {
+    async download(filename = 'image') {
         const self = this
         await self.setCanvas()
         const link = document.createElement('a')
         link.href = self.canvas.toDataURL('image/png')
-        link.download = 'image'
+        link.download = filename
         link.click()
     }
 }

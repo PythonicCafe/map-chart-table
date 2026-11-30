@@ -189,6 +189,17 @@ export default defineComponent({
                 'mailto:vacinabr@iqc.org.br?subject=Erro no VacinaBR&body=Sua Mensagem'
         }
 
+        const getDownloadFilename = (name, extension) => {
+            const now = new Date()
+            const date = [now.getFullYear(), now.getMonth() + 1, now.getDate()]
+                .map((part) => String(part).padStart(2, '0'))
+                .join('-')
+            const time = [now.getHours(), now.getMinutes(), now.getSeconds()]
+                .map((part) => String(part).padStart(2, '0'))
+                .join('-')
+            return `${name}_${date}_${time}.${extension}`
+        }
+
         const downloadCsv = async () => {
             loadingDownload.value = true
             const periodStart = form.value.periodStart
@@ -223,6 +234,7 @@ export default defineComponent({
                 loadingDownload.value = false
                 return
             }
+            const filename = getDownloadFilename('table', 'csv')
             // GA Event
             // @ts-ignore
             if (window.gtag) {
@@ -230,7 +242,7 @@ export default defineComponent({
                 window.gtag('event', 'file_download', {
                     file_extension: 'csv',
                     link_text: 'Dados utilizados na interface em CSV',
-                    file_name: 'tabela.csv',
+                    file_name: filename,
                 })
             }
 
@@ -262,7 +274,7 @@ export default defineComponent({
             }
 
             const csvwriter = new CsvWriterGen(header, rows)
-            csvwriter.anchorElement('tabela')
+            csvwriter.anchorElement(filename.slice(0, -4))
             loadingDownload.value = false
         }
 
@@ -271,6 +283,7 @@ export default defineComponent({
         }
 
         const downloadPng = async () => {
+            const filename = getDownloadFilename('image', 'png')
             // GA Event
             // @ts-ignore
             if (window.gtag) {
@@ -278,7 +291,7 @@ export default defineComponent({
                 window.gtag('event', 'file_download', {
                     file_extension: 'png',
                     link_text: 'Mapa PNG',
-                    file_name: 'mapa.png',
+                    file_name: filename,
                 })
             }
 
@@ -333,7 +346,7 @@ export default defineComponent({
                 subTitle: subTitle.value,
                 source: legend.value + '.',
             })
-            await canvasDownload.download()
+            await canvasDownload.download(filename)
         }
 
         const downloadSvg = () => {
@@ -391,7 +404,7 @@ export default defineComponent({
 
         const downloadChartAsImage = async () => {
             const imageLink = document.createElement('a')
-            imageLink.download = 'chart.png'
+            imageLink.download = getDownloadFilename('image', 'png')
             if (!chartPNG.value) {
                 messageStore.message(
                     'error',
@@ -406,7 +419,7 @@ export default defineComponent({
                 window.gtag('event', 'file_download', {
                     file_extension: 'png',
                     link_text: 'Chart PNG',
-                    file_name: 'image.png',
+                    file_name: imageLink.download,
                 })
             }
 
@@ -471,7 +484,6 @@ export default defineComponent({
                 original.width, original.height - footerY
             )
             imageLink.href = output.toDataURL('image/png')
-            imageLink.download = 'image'
             imageLink.click()
         }
 
