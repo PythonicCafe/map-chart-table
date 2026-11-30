@@ -135,12 +135,16 @@ export default defineComponent({
                 if (chartInstance) {
                     const { datalabels } = chartInstance.options.plugins
                     const datalabelsDisplay = datalabels.display
+                    const padding = chartInstance.options.layout.padding
+                    const rightPadding = padding.right
                     try {
+                        padding.right = 0
                         datalabels.display = false
                         chartInstance.update('none')
                         chartPNG.value = canvas.toDataURL('image/png', 1)
                         captureChartLegend(chartInstance)
                     } finally {
+                        padding.right = rightPadding
                         datalabels.display = datalabelsDisplay
                         chartInstance.update('none')
                     }
