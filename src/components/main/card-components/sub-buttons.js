@@ -405,16 +405,41 @@ export default defineComponent({
             const canvasDownload = new CanvasDownload(
                 [
                     { image: chartPNG.value },
-                    { image: logo, height: 53, width: 218, posX: 5, posY: 842 },
+                    { image: logo, height: 53, width: 218, posX: 5 },
                 ],
                 {
                     title: mainTitle.value,
                     subTitle: subTitle.value,
                     source: legend.value + '.',
-                    canvasHeight: 900,
-                    yTextSource: 894,
                 }
             )
+            const chartImage = new Image()
+            chartImage.src = chartPNG.value
+            await chartImage.decode()
+            let scale = 1
+            while (chartImage.naturalWidth * scale > canvasDownload.canvasWidth) {
+                scale -= 0.01
+            }
+            const chartHeight = chartImage.naturalHeight * scale
+
+            // Match the header's wrapping to keep only a small gap above the chart.
+            canvasDownload.ctx = document.createElement('canvas').getContext('2d')
+            canvasDownload.ctx.font = 'bold 25px Arial'
+            const titleBreaks = canvasDownload.drawTextWithLineBreaks(mainTitle.value, 10, 30)
+            let headerBottom = 30 + titleBreaks * 30
+            if (subTitle.value) {
+                canvasDownload.ctx.font = '17px Arial'
+                const subtitleY = titleBreaks ? (titleBreaks + 1) * 45 : 55
+                const subtitleBreaks = canvasDownload.drawTextWithLineBreaks(subTitle.value, 12, subtitleY)
+                headerBottom = subtitleY + subtitleBreaks * 30
+            }
+            const chartY = headerBottom + 20
+            const footerY = Math.ceil(chartY + chartHeight + 16)
+            canvasDownload.images[0].posY = chartY
+            canvasDownload.images[1].posY = footerY
+            canvasDownload.canvasHeight = footerY + 58
+            canvasDownload.yTextSource = footerY + 52
+
             await canvasDownload.setCanvas()
             const original = canvasDownload.canvas
             const output = document.createElement('canvas')
@@ -422,7 +447,6 @@ export default defineComponent({
             output.height = original.height + chartLegendHeight.value
             const ctx = output.getContext('2d')
             // Insert the legend above the footer without resizing the original content.
-            const footerY = 842
             ctx.drawImage(
                 original, 0, 0, original.width, footerY,
                 0, 0, original.width, footerY
