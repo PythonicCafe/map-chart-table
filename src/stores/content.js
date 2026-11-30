@@ -1019,7 +1019,7 @@ export const useContentStore = defineStore('content', {
             }
             if (state.titles) {
                 if (state.tab === 'map' && state.titles.map) {
-                    title = state.titles.map?.title + ' em ' + period
+                    title = state.titles.map?.title + ', ' + period
                 } else {
                     title = state.titles.table.title
                 }
