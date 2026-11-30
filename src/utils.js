@@ -34,6 +34,28 @@ export const timestampToYear = (timestamp) => {
 }
 
 /**
+ * @param {string} label
+ * @param {string} granularity
+ * @returns {string}
+ */
+export const formatChartLegendLabel = (label, granularity) => {
+    const parts = label.includes(',') ? label.split(',') : label.split('-')
+    const sickName = parts.shift().split(' ')
+    sickName.pop()
+
+    if (
+        parts.length &&
+        parts[parts.length - 1].includes('-') &&
+        granularity.toLowerCase() !== 'municípios'
+    ) {
+        const doseLabel = parts.pop()
+        parts.push(doseLabel.split('-')[1])
+    }
+
+    return sickName.join(' ') + ' ' + parts.join(', ')
+}
+
+/**
  * @param {Object} options
  * @param {string[]} options.fields
  * @param {Record<string, any>} options.store

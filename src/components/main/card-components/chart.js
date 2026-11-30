@@ -10,7 +10,7 @@ import { NSelect, NEmpty } from 'naive-ui'
 import { useContentStore, useChartStore } from '@/stores/index'
 import { storeToRefs } from 'pinia'
 
-import { arraysSameContent } from '@/utils'
+import { arraysSameContent, formatChartLegendLabel } from '@/utils'
 
 /**
  * @typedef {{dataset: { label: string, data: string }, parsed: { y: string }, dataIndex: number }} context
@@ -184,26 +184,10 @@ export default defineComponent({
                     (chart.options.plugins.legend.labels.generateLabels(chart))
 
                 items.forEach((item) => {
-                    let newLabel = /** @type{any} */ (
-                        item.text.includes(',')
-                            ? item.text.split(',')
-                            : item.text.split('-')
+                    const newLabel = formatChartLegendLabel(
+                        item.text,
+                        form.value.granularity
                     )
-                    const sickName = newLabel.shift().split(' ')
-                    sickName.pop()
-
-                    if (
-                        Array.isArray(newLabel) &&
-                        newLabel.length &&
-                        newLabel[newLabel.length - 1].includes('-') &&
-                        form.value.granularity.toLowerCase() !== 'municípios'
-                    ) {
-                        const newDoseLabel = /** @type{string} */ (
-                            newLabel.pop()
-                        )
-                        newLabel.push(newDoseLabel.split('-')[1])
-                    }
-                    newLabel = sickName.join(' ') + ' ' + newLabel.join(', ')
 
                     const li = document.createElement('li')
                     li.style.alignItems = 'center'

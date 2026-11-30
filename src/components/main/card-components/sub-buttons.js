@@ -8,7 +8,7 @@ import CanvasDownload from '@/canvas-download'
 //@ts-ignore
 import CsvWriterGen from 'csvwritergen'
 
-import { formatToTable, formatDatePtBr } from '@/utils'
+import { formatToTable, formatDatePtBr, formatChartLegendLabel } from '@/utils'
 
 import {
     biBook,
@@ -92,7 +92,11 @@ export default defineComponent({
             for (const item of items) {
                 let line = ''
                 let first = true
-                for (const word of item.text.replace(/,\s*/g, ', ').split(/\s+/)) {
+                const label = formatChartLegendLabel(
+                    item.text,
+                    form.value.granularity
+                )
+                for (const word of label.replace(/,\s*/g, ', ').split(/\s+/)) {
                     const text = line ? `${line} ${word}` : word
                     if (line && ctx.measureText(text).width > 1348) {
                         lines.push({ text: line, color: item.strokeStyle, first })
