@@ -1,19 +1,17 @@
 Cypress.Commands.add('fillAllFilters', () => {
     // Seletor Doença
-    cy.get('[data-test="select-doenca"] .n-base-selection-label')
+    cy.get('.mct-selects .n-tree-select .n-base-selection-label')
         .should('be.visible')
         .click()
 
-    cy.get('.n-base-select-menu:visible')
-        .contains('Caxumba')
+    cy.get('.n-tree-select-menu:visible')
+        .contains('.n-tree-node-content__text', 'Caxumba')
         .should('be.visible')
         .click()
 
     cy.get('body').type('{esc}')
 
-    cy.get('.n-base-select-menu')
-        .contains('Caxumba')
-        .should('not.be.visible')
+    cy.get('.n-tree-select-menu:visible').should('not.exist')
 
     // Seletor Dose
     cy.get('[data-test="select-dose"]').should('be.visible').click()
@@ -27,9 +25,7 @@ Cypress.Commands.add('fillAllFilters', () => {
 
     cy.get('.n-base-select-menu').should('not.be.visible')
 
-    cy.get('.n-base-select-menu')
-        .contains('1ª dose')
-        .should('not.be.visible')
+    cy.get('.n-base-select-menu').contains('1ª dose').should('not.be.visible')
 
     // Seletor tipo de dado
     cy.get('[data-test="select-type"]').should('be.visible').click()
@@ -41,9 +37,7 @@ Cypress.Commands.add('fillAllFilters', () => {
 
     cy.get('body').type('{esc}')
 
-    cy.get('.n-base-select-menu')
-        .contains('Cobertura')
-        .should('not.be.visible')
+    cy.get('.n-base-select-menu').contains('Cobertura').should('not.be.visible')
 
     // Seletor tipo de estados
     cy.get('[data-test="select-states"]').should('be.visible').click()

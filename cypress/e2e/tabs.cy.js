@@ -22,12 +22,12 @@ describe('Abas - Teste de abas', () => {
         )
 
         // Seletor Vacina
-        cy.get('[data-test="select-doenca"] .n-base-selection-label')
+        cy.get('.mct-selects .n-tree-select .n-base-selection-label')
             .should('be.visible')
             .click()
 
-        cy.get('.n-base-select-menu:visible')
-            .contains('Febre Amarela')
+        cy.get('.n-tree-select-menu:visible')
+            .contains('.n-tree-node-content__text', 'Febre Amarela')
             .should('be.visible')
             .click()
 
@@ -62,7 +62,7 @@ describe('Abas - Teste de abas', () => {
         // Assertions
         cy.get('h2.main-title').should(
             'have.text',
-            'Cobertura vacinal de Febre Amarela por estado em 2000'
+            'Cobertura de 1ª dose da vacina Febre Amarela em menores de 1 ano, por estado, Brasil, 2000'
         )
 
         cy.get('h3.sub-title').should(

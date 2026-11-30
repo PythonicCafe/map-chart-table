@@ -4,18 +4,32 @@ describe('Múltiplas doses - Teste de filtro de doses', () => {
         cy.fillAllFilters()
     })
 
-    it('Mudança exibição gráfico/mapa torna seletor de dose múltiplo ou simples', function () {
-        cy.get('.n-tabs-tab').contains('Gráfico').click()
-        cy.get('#chart').should('be.visible')
-        cy.get('.n-base-selection-tag-wrapper .n-tag__content').contains(
-            '1ª dose'
-        )
-        cy.get('.n-tabs-tab').contains('Mapa').click()
-        cy.get('.n-base-selection-overlay__wrapper').should(
-            'contain',
-            '1ª dose'
-        )
-    })
+    for (const tab of ['Gráfico', 'Tabela']) {
+        it(`Mudança entre ${tab} e mapa preserva doença e dose nos seletores`, () => {
+            cy.get('.n-tabs-tab').contains(tab).click()
+            cy.get(tab === 'Gráfico' ? '#chart' : '.n-data-table').should(
+                'be.visible'
+            )
+            cy.get('.mct-selects .n-tree-select .n-tag__content').should(
+                'contain',
+                'Caxumba'
+            )
+            cy.get('[data-test="select-dose"] .n-tag__content').should(
+                'contain',
+                '1ª dose'
+            )
+
+            cy.get('.n-tabs-tab').contains('Mapa').click()
+            cy.get('.mct-selects .n-tree-select .n-base-selection')
+                .should('not.have.class', 'n-base-selection--multiple')
+                .find('.n-base-selection-label')
+                .should('contain', 'Caxumba')
+            cy.get('[data-test="select-dose"] .n-base-selection')
+                .should('not.have.class', 'n-base-selection--multiple')
+                .find('.n-base-selection-label')
+                .should('contain', '1ª dose')
+        })
+    }
 
     it('Mudança exibição mapa/tabela/gráfico atualiza limite de seletor de municípios', function () {
         cy.get('.n-tabs-tab').contains('Tabela').click()
@@ -84,7 +98,6 @@ describe('Múltiplas doses - Teste de filtro de doses', () => {
                     'div.n-base-select-option.n-base-select-option--disabled'
                 ).should('not.exist')
             })
-
 
         cy.get('body').type('{esc}')
 

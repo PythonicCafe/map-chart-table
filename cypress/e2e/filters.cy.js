@@ -7,7 +7,7 @@ describe('Filtros - Teste de filtragens', () => {
     it('Título e subtítulos após definição de filtragem', function () {
         cy.get('h2.main-title').should(
             'have.text',
-            'Cobertura vacinal para Caxumba em 1 ano de idade por estado em 2001'
+            'Cobertura vacinal de 1ª dose para Caxumba por estado, Brasil, 2000'
         )
 
         cy.get('h3.sub-title').should(
@@ -17,12 +17,12 @@ describe('Filtros - Teste de filtragens', () => {
     })
 
     it('Mudança de tipo de doença', function () {
-        cy.get('[data-test="select-doenca"] .n-base-selection-label')
+        cy.get('.mct-selects .n-tree-select .n-base-selection-label')
             .should('be.visible')
             .click()
 
-        cy.get('.n-base-select-menu:visible')
-            .contains('Coqueluche')
+        cy.get('.n-tree-select-menu:visible')
+            .contains('.n-tree-node-content__text', 'Coqueluche')
             .should('be.visible')
             .click()
 
@@ -30,7 +30,7 @@ describe('Filtros - Teste de filtragens', () => {
 
         cy.get('h2.main-title').should(
             'have.text',
-            'Cobertura vacinal para Coqueluche em menores de 1 ano por estado em 2000'
+            'Cobertura vacinal de 1ª dose para Coqueluche por estado, Brasil, 2000'
         )
 
         cy.get('h3.sub-title').should(
@@ -41,7 +41,7 @@ describe('Filtros - Teste de filtragens', () => {
 
     it('Limpar filtros', function () {
         cy.get('button[title="Limpar todas as seleções"]').click()
-        cy.get('[data-test="select-doenca"]').should('contain', 'Selecione')
+        cy.get('.mct-selects .n-tree-select').should('contain', 'Selecione')
         cy.get('[data-test="select-dose"]').should('contain', 'Selecione')
         cy.get('[data-test="select-type"]').should('contain', 'Selecione')
         cy.get('[data-test="select-states"]').should('contain', 'Selecione')

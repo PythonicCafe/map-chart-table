@@ -75,15 +75,15 @@ describe('<SubSelect />', () => {
                         stubActions: true,
                         initialState: {
                             [useContentStore.$id]: {
-                                form: {
-                                    ...mockFormData,
-                                    ...customContentState.form,
-                                },
                                 tab: 'chart',
                                 tabBy: 'sicks',
                                 disableLocalSelect: false,
                                 yearSlideAnimation: false,
                                 ...customContentState,
+                                form: {
+                                    ...mockFormData,
+                                    ...customContentState.form,
+                                },
                             },
                             [useMessageStore.$id]: {},
                         },
@@ -163,7 +163,7 @@ describe('<SubSelect />', () => {
     it('deve desabilitar campos quando yearSlideAnimation for true', () => {
         mountWithStore({}, { yearSlideAnimation: true })
 
-        cy.get('[data-test="select-doenca"] .n-base-selection').should(
+        cy.get('.mct-selects .n-tree-select .n-base-selection').should(
             'have.class',
             'n-base-selection--disabled'
         )
@@ -173,14 +173,104 @@ describe('<SubSelect />', () => {
     it('deve renderizar as opções corretas dentro do Select', () => {
         mountWithStore({}, { tabBy: 'sicks' })
 
-        cy.get('[data-test="select-doenca"]').click()
+        cy.get('.mct-selects .n-tree-select').click()
 
-        cy.get('.n-base-select-menu')
+        cy.get('.n-tree-select-menu')
             .should('be.visible')
             .within(() => {
-                cy.contains('div', 'Dengue').should('be.visible')
-                cy.contains('div', 'Gripe').should('be.visible')
+                cy.contains('.n-tree-node-content__text', 'Dengue').should(
+                    'be.visible'
+                )
+                cy.contains('.n-tree-node-content__text', 'Gripe').should(
+                    'be.visible'
+                )
             })
+    })
+
+    for (const tab of ['chart', 'table']) {
+        it(`deve permitir múltiplas doenças em ${tab} e aplicar ao fechar o menu`, () => {
+            mountWithStore({}, { tab, form: { sickImmunizer: [] } })
+
+            cy.get('.mct-selects .n-tree-select').click()
+            for (const label of ['Dengue', 'Gripe']) {
+                cy.get('.n-tree-select-menu:visible')
+                    .contains('.n-tree-node-content__text', label)
+                    .closest('.n-tree-node')
+                    .find('.n-checkbox')
+                    .click()
+            }
+
+            cy.get('.mct-selects .n-tree-select')
+                .should('contain', 'Dengue')
+                .and('contain', 'Gripe')
+            cy.then(() => {
+                expect(useContentStore().setFormField).not.to.have.been.called
+            })
+
+            cy.get('body').type('{esc}')
+            cy.get('.n-tree-select-menu:visible').should('not.exist')
+            cy.then(() => {
+                expect(useContentStore().setFormField).to.have.been.calledWith(
+                    'sickImmunizer',
+                    ['dengue', 'gripe']
+                )
+            })
+        })
+
+        it(`deve exibir doenças e doses já selecionadas ao montar em ${tab}`, () => {
+            mountWithStore(
+                {},
+                { tab, form: { sickImmunizer: ['dengue'], dose: ['d1'] } }
+            )
+
+            cy.get('.mct-selects .n-tree-select .n-tag__content').should(
+                'contain',
+                'Dengue'
+            )
+            cy.get('[data-test="select-dose"] .n-tag__content').should(
+                'contain',
+                '1ª Dose'
+            )
+        })
+    }
+
+    it('deve selecionar uma única doença no mapa e aplicar imediatamente', () => {
+        mountWithStore({}, { tab: 'map' })
+
+        cy.get('.mct-selects .n-tree-select').click()
+        cy.get('.n-tree-select-menu:visible').within(() => {
+            cy.get('.n-checkbox').should('not.exist')
+            cy.contains('.n-tree-node-content__text', 'Dengue').click()
+        })
+
+        cy.get('.n-tree-select-menu:visible').should('not.exist')
+        cy.get('.mct-selects .n-tree-select').should('contain', 'Dengue')
+        cy.then(() => {
+            expect(useContentStore().setFormField).to.have.been.calledWith(
+                'sickImmunizer',
+                'dengue'
+            )
+        })
+    })
+
+    it('deve alternar dose múltipla ou simples conforme a quantidade de doenças', () => {
+        mountWithStore(
+            {},
+            { form: { sickImmunizer: ['dengue'], dose: ['d1'] } }
+        )
+
+        cy.get('[data-test="select-dose"] .n-base-selection').should(
+            'have.class',
+            'n-base-selection--multiple'
+        )
+        cy.then(() => {
+            useContentStore().form.sickImmunizer = ['dengue', 'gripe']
+            useContentStore().form.dose = 'd1'
+        })
+        cy.get('[data-test="select-dose"] .n-base-selection')
+            .should('not.have.class', 'n-base-selection--multiple')
+            .find('.n-base-selection-label')
+            .should('contain', '1ª Dose')
     })
 
     it('deve exibir selects de ano de inicio e fim', () => {
