@@ -1,6 +1,7 @@
 import { NButton, NIcon, NCard, NScrollbar, NTabs, NTabPane } from 'naive-ui'
 import { defineComponent, ref, computed } from 'vue'
 import { storeToRefs } from 'pinia'
+import { Chart } from 'chartjs'
 import { useContentStore, useMessageStore } from '@/stores'
 import CanvasDownload from '@/canvas-download'
 
@@ -66,6 +67,8 @@ export default defineComponent({
         const svg = ref(null)
         /** @type import('vue').Ref */
         const chartPNG = ref(null)
+        const chartLegendPNG = ref(null)
+        const chartLegendHeight = ref(0)
         /** @type import('vue').Ref */
         const chart = ref(null)
 
@@ -76,14 +79,73 @@ export default defineComponent({
         /** @type import('vue').Ref */
         const loadingDownload = ref(false)
 
+        const captureChartLegend = (chartInstance) => {
+            const canvas = document.createElement('canvas')
+            canvas.width = 1400
+            const ctx = canvas.getContext('2d')
+            ctx.font = '14px Arial'
+            const lines = []
+            const items = chartInstance.options.plugins.legend.labels
+                .generateLabels(chartInstance)
+                .filter((item) => !item.hidden)
+
+            for (const item of items) {
+                let line = ''
+                let first = true
+                for (const word of item.text.split(/\s+/)) {
+                    const text = line ? `${line} ${word}` : word
+                    if (line && ctx.measureText(text).width > 1348) {
+                        lines.push({ text: line, color: item.strokeStyle, first })
+                        line = word
+                        first = false
+                    } else {
+                        line = text
+                    }
+                }
+                lines.push({ text: line, color: item.strokeStyle, first })
+            }
+
+            chartLegendHeight.value = lines.length ? lines.length * 22 + 24 : 0
+            chartLegendPNG.value = null
+            if (!lines.length) return
+            canvas.height = chartLegendHeight.value
+            ctx.fillStyle = 'white'
+            ctx.fillRect(0, 0, canvas.width, canvas.height)
+            ctx.font = '14px Arial'
+            ctx.textBaseline = 'middle'
+            lines.forEach((line, index) => {
+                const y = 23 + index * 22
+                if (line.first) {
+                    ctx.fillStyle = line.color
+                    ctx.fillRect(12, y - 5, 14, 10)
+                }
+                ctx.fillStyle = '#222'
+                ctx.fillText(line.text, 36, y)
+            })
+            chartLegendPNG.value = canvas.toDataURL('image/png')
+        }
+
         const clickShowModal = () => {
             const map = document.querySelector('#canvas')
             svg.value = map?.innerHTML
             const canvas = /** @type{any} */ (document.getElementById('chart'))
-            chartPNG.value =
-                canvas && ![...canvas.classList].includes('element-hidden')
-                    ? canvas?.toDataURL('image/png', 1)
-                    : null
+            chartPNG.value = null
+            if (canvas && !canvas.classList.contains('element-hidden')) {
+                const chartInstance = Chart.getChart(canvas)
+                if (chartInstance) {
+                    const { datalabels } = chartInstance.options.plugins
+                    const datalabelsDisplay = datalabels.display
+                    try {
+                        datalabels.display = false
+                        chartInstance.update('none')
+                        chartPNG.value = canvas.toDataURL('image/png', 1)
+                        captureChartLegend(chartInstance)
+                    } finally {
+                        datalabels.display = datalabelsDisplay
+                        chartInstance.update('none')
+                    }
+                }
+            }
             showModal.value = true
         }
 
@@ -353,7 +415,32 @@ export default defineComponent({
                     yTextSource: 894,
                 }
             )
-            await canvasDownload.download()
+            await canvasDownload.setCanvas()
+            const original = canvasDownload.canvas
+            const output = document.createElement('canvas')
+            output.width = original.width
+            output.height = original.height + chartLegendHeight.value
+            const ctx = output.getContext('2d')
+            // Insert the legend above the footer without resizing the original content.
+            const footerY = 842
+            ctx.drawImage(
+                original, 0, 0, original.width, footerY,
+                0, 0, original.width, footerY
+            )
+            if (chartLegendPNG.value) {
+                const legendImage = new Image()
+                legendImage.src = chartLegendPNG.value
+                await legendImage.decode()
+                ctx.drawImage(legendImage, 0, footerY)
+            }
+            ctx.drawImage(
+                original, 0, footerY, original.width, original.height - footerY,
+                0, footerY + chartLegendHeight.value,
+                original.width, original.height - footerY
+            )
+            imageLink.href = output.toDataURL('image/png')
+            imageLink.download = 'image'
+            imageLink.click()
         }
 
         return {
