@@ -40,7 +40,7 @@ export const timestampToYear = (timestamp) => {
  */
 export const formatChartLegendLabel = (label, granularity) => {
     const parts = label.includes(',') ? label.split(',') : label.split('-')
-    const sickName = parts.shift().split(' ')
+    const sickName = (parts.shift() ?? '').split(' ')
     sickName.pop()
 
     if (
@@ -48,7 +48,7 @@ export const formatChartLegendLabel = (label, granularity) => {
         parts[parts.length - 1].includes('-') &&
         granularity.toLowerCase() !== 'municípios'
     ) {
-        const doseLabel = parts.pop()
+        const doseLabel = parts.pop() ?? ''
         parts.push(doseLabel.split('-')[1])
     }
 

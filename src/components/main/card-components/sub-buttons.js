@@ -1,7 +1,7 @@
 import { NButton, NIcon, NCard, NScrollbar, NTabs, NTabPane } from 'naive-ui'
 import { defineComponent, ref, computed } from 'vue'
 import { storeToRefs } from 'pinia'
-import { Chart } from 'chartjs'
+import { Chart } from 'chart.js'
 import { useContentStore, useMessageStore } from '@/stores'
 import CanvasDownload from '@/canvas-download'
 
@@ -67,6 +67,7 @@ export default defineComponent({
         const svg = ref(null)
         /** @type import('vue').Ref */
         const chartPNG = ref(null)
+        /** @type {import('vue').Ref<string | null>} */
         const chartLegendPNG = ref(null)
         const chartLegendHeight = ref(0)
         /** @type import('vue').Ref */
@@ -79,15 +80,21 @@ export default defineComponent({
         /** @type import('vue').Ref */
         const loadingDownload = ref(false)
 
+        /** @param {import('chart.js').Chart} chartInstance */
         const captureChartLegend = (chartInstance) => {
+            chartLegendHeight.value = 0
+            chartLegendPNG.value = null
             const canvas = document.createElement('canvas')
             canvas.width = 1400
             const ctx = canvas.getContext('2d')
+            if (!ctx) return
             ctx.font = '14px Arial'
             const lines = []
-            const items = chartInstance.options.plugins.legend.labels
-                .generateLabels(chartInstance)
-                .filter((item) => !item.hidden)
+            const items = (
+                chartInstance.options.plugins?.legend?.labels?.generateLabels?.(
+                    chartInstance
+                ) ?? []
+            ).filter((item) => !item.hidden)
 
             for (const item of items) {
                 let line = ''
@@ -120,7 +127,7 @@ export default defineComponent({
             lines.forEach((line, index) => {
                 const y = 23 + index * 22
                 if (line.first) {
-                    ctx.fillStyle = line.color
+                    ctx.fillStyle = line.color ?? '#000'
                     ctx.fillRect(12, y - 5, 14, 10)
                 }
                 ctx.fillStyle = '#222'
@@ -137,9 +144,17 @@ export default defineComponent({
             if (canvas && !canvas.classList.contains('element-hidden')) {
                 const chartInstance = Chart.getChart(canvas)
                 if (chartInstance) {
-                    const { datalabels } = chartInstance.options.plugins
+                    const datalabels = chartInstance.options.plugins?.datalabels
+                    const padding = chartInstance.options.layout?.padding
+                    if (
+                        !datalabels ||
+                        !padding ||
+                        typeof padding !== 'object' ||
+                        !('right' in padding)
+                    ) {
+                        throw new Error('Configuração de exportação do gráfico inválida.')
+                    }
                     const datalabelsDisplay = datalabels.display
-                    const padding = chartInstance.options.layout.padding
                     const rightPadding = padding.right
                     try {
                         padding.right = 0
@@ -189,6 +204,10 @@ export default defineComponent({
                 'mailto:vacinabr@iqc.org.br?subject=Erro no VacinaBR&body=Sua Mensagem'
         }
 
+        /**
+         * @param {string} name
+         * @param {string} extension
+         */
         const getDownloadFilename = (name, extension) => {
             const now = new Date()
             const date = [now.getFullYear(), now.getMonth() + 1, now.getDate()]
@@ -446,7 +465,7 @@ export default defineComponent({
             // Match the header's wrapping to keep only a small gap above the chart.
             canvasDownload.ctx = document.createElement('canvas').getContext('2d')
             canvasDownload.ctx.font = 'bold 25px Arial'
-            const titleBreaks = canvasDownload.drawTextWithLineBreaks(mainTitle.value, 10, 30)
+            const titleBreaks = canvasDownload.drawTextWithLineBreaks(mainTitle.value ?? '', 10, 30)
             let headerBottom = 30 + titleBreaks * 30
             if (subTitle.value) {
                 canvasDownload.ctx.font = '17px Arial'
@@ -467,6 +486,7 @@ export default defineComponent({
             output.width = original.width
             output.height = original.height + chartLegendHeight.value
             const ctx = output.getContext('2d')
+            if (!ctx) return
             // Insert the legend above the footer without resizing the original content.
             ctx.drawImage(
                 original, 0, 0, original.width, footerY,
