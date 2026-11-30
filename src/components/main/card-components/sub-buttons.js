@@ -92,7 +92,7 @@ export default defineComponent({
             for (const item of items) {
                 let line = ''
                 let first = true
-                for (const word of item.text.split(/\s+/)) {
+                for (const word of item.text.replace(/,\s*/g, ', ').split(/\s+/)) {
                     const text = line ? `${line} ${word}` : word
                     if (line && ctx.measureText(text).width > 1348) {
                         lines.push({ text: line, color: item.strokeStyle, first })
