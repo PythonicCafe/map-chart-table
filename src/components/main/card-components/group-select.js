@@ -16,6 +16,8 @@ const TOOLTIP_DELAY_MS = 300
 export default defineComponent({
     name: 'GroupSelect',
     components: { NTreeSelect, NTooltip },
+    /** Fragment root (tree select + tooltip): attrs must be bound manually. */
+    inheritAttrs: false,
     props: {
         options: { type: Array, required: true },
         value: { type: [String, Array, null], default: null },
@@ -216,6 +218,7 @@ export default defineComponent({
     },
     template: `
         <n-tree-select
+            v-bind="$attrs"
             :value="value"
             :options="treeOptions"
             :multiple="multiple"
