@@ -1,4 +1,4 @@
-import { defineComponent, onMounted, watch } from 'vue'
+import { defineComponent, onBeforeUnmount, onMounted, watch } from 'vue'
 
 import { NSpin } from 'naive-ui'
 
@@ -13,10 +13,20 @@ export default defineComponent({
         const contentStore = useContentStore()
         const { form } = storeToRefs(contentStore)
 
+        let updateId = 0
         const updateSetMap = async () => {
+            const currentUpdateId = ++updateId
             await mapStore.updateMap()
+            if (currentUpdateId !== updateId) {
+                return
+            }
             await mapStore.setMapData()
         }
+
+        onBeforeUnmount(() => {
+            updateId++
+            mapStore.loadingMap = false
+        })
 
         onMounted(async () => {
             await updateSetMap()

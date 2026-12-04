@@ -7,9 +7,11 @@ describe('Múltiplas doses - Teste de filtro de doses', () => {
     for (const tab of ['Gráfico', 'Tabela']) {
         it(`Mudança entre ${tab} e mapa preserva doença e dose nos seletores`, () => {
             cy.get('.n-tabs-tab').contains(tab).click()
-            cy.get(tab === 'Gráfico' ? '#chart' : '.n-data-table').should(
-                'be.visible'
-            )
+            cy.get(
+                tab === 'Gráfico'
+                    ? '#chart'
+                    : '.n-data-table-tbody .n-data-table-tr'
+            ).should('be.visible')
             cy.get('.mct-selects .n-tree-select .n-tag__content').should(
                 'contain',
                 'Caxumba'
