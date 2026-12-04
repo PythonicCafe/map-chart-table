@@ -1,5 +1,4 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import Main from '@/components/main'
 
 /** @type {import('vue-router').Router|null} */
 let routerInstance = null
@@ -17,7 +16,7 @@ export default (baseAddress) => {
             {
                 path: baseAddress,
                 name: 'main',
-                component: Main,
+                component: () => import('@/components/main'),
             },
         ],
     })
