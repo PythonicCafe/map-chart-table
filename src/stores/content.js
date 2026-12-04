@@ -265,11 +265,23 @@ export const useContentStore = defineStore('content', {
             } else if (granularity === 'Nacional') {
                 isStateData = 'countryName'
             } else {
-                isStateData = 'citiesNames'
+                isStateData = 'optionsCities'
             }
 
             let result
             let localNames
+
+            const localNamesPromise =
+                isStateData === 'optionsCities'
+                    ? Promise.resolve([
+                          ['geom_id', 'name', 'uf'],
+                          ...this.form.cities.map(
+                              (
+                                  /** @type {{ codigo6: string, nome: string, uf: string }} */ city
+                              ) => [city.codigo6, city.nome, city.uf]
+                          ),
+                      ])
+                    : api.request(isStateData)
 
             if (this.form.city && this.form.city.length > 30) {
                 const body =
@@ -311,7 +323,7 @@ export const useContentStore = defineStore('content', {
                             body,
                         }
                     ),
-                    api.request(isStateData),
+                    localNamesPromise,
                 ])
             } else {
                 ;[result, localNames] = await Promise.all([
@@ -319,7 +331,7 @@ export const useContentStore = defineStore('content', {
                         (csv ? `export-csv/` : `data/`) + request,
                         signal
                     ),
-                    api.request(isStateData),
+                    localNamesPromise,
                 ])
             }
 
