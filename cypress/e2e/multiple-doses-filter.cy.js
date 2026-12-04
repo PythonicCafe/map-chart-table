@@ -34,6 +34,14 @@ describe('Múltiplas doses - Teste de filtro de doses', () => {
     }
 
     it('Mudança exibição mapa/tabela/gráfico atualiza limite de seletor de municípios', function () {
+        const closeSelectMenu = (selector) => {
+            cy.get(`${selector} .n-base-selection`).trigger('keydown', {
+                key: 'Escape',
+                code: 'Escape',
+            })
+            cy.get('.n-base-select-menu:visible').should('not.exist')
+        }
+
         cy.get('.n-tabs-tab').contains('Tabela').click()
 
         cy.get('[data-test="select-granularity"]').should('be.visible').click()
@@ -42,28 +50,22 @@ describe('Múltiplas doses - Teste de filtro de doses', () => {
             .should('be.visible')
             .click()
 
-        cy.get('body').type('{esc}')
-
-        cy.get('.n-base-select-menu').should('not.be.visible')
+        closeSelectMenu('[data-test="select-granularity"]')
 
         cy.get('[data-test="select-city"]').should('be.visible').click()
 
-        cy.get('button.n-button--small-type')
+        cy.get('.n-base-select-menu:visible')
+            .contains('button', 'Marcar todos')
             .should('be.visible')
-            .contains('Marcar todos')
             .click()
 
-        cy.get('button.n-button--small-type .n-spin').should('not.be.visible')
-
-        cy.get('body').type('{esc}')
-
-        cy.get('[data-test="select-city"]').should('be.visible').click()
-
-        cy.get('body').type('{esc}')
-
-        cy.get('button.n-button--small-type')
-            .contains('Desmarcar todos')
+        cy.get('.n-base-select-menu:visible')
+            .contains('button', 'Desmarcar todos')
+            .should('be.visible')
+            .find('.n-spin')
             .should('not.be.visible')
+
+        closeSelectMenu('[data-test="select-city"]')
 
         cy.get('.n-tabs-tab').contains('Gráfico').click()
 
@@ -82,9 +84,7 @@ describe('Múltiplas doses - Teste de filtro de doses', () => {
                 ).should('be.visible')
             })
 
-        cy.get('body').type('{esc}')
-
-        cy.get('.n-base-select-menu').should('not.be.visible')
+        closeSelectMenu('[data-test="select-city"]')
 
         cy.get('.n-tabs-tab').contains('Tabela').click()
 
@@ -101,12 +101,6 @@ describe('Múltiplas doses - Teste de filtro de doses', () => {
                 ).should('not.exist')
             })
 
-        cy.get('body').type('{esc}')
-
-        cy.get('[data-test="select-city"]').should('be.visible').click()
-
-        cy.get('body').type('{esc}')
-
-        cy.get('.n-base-select-menu').should('not.be.visible')
+        closeSelectMenu('[data-test="select-city"]')
     })
 })
