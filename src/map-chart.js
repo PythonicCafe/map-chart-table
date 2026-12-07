@@ -241,16 +241,12 @@ export class MapChart {
                 // Get by id
                 // @ts-ignore
                 datasetValuesFound = self.datasetValues.find(
-                    (ds) =>
-                        ds.name == content[indexName] &&
-                        ds.id == content[indexName]
+                    (ds) => ds.id == elementId
                 )
             } else {
                 // Get by name
                 datasetValuesFound = self.datasetValues.find(
-                    (ds) =>
-                        ds.name == content[indexName] &&
-                        ds.name == content[indexName]
+                    (ds) => ds.name == content[indexName]
                 )
             }
 
