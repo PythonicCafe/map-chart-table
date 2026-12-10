@@ -258,7 +258,7 @@ export default defineComponent({
             const canvasDownload = new CanvasDownload(images, {
                 title: mainTitle.value,
                 subTitle: subTitle.value,
-                source: legend + '.',
+                source: legend.value + '.',
             })
             await canvasDownload.download()
         }
