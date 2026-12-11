@@ -1,3 +1,5 @@
 .env
 node_modules/
 dist/
+cypress/screenshots/
+cypress.env.json
